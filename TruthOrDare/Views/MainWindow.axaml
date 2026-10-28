@@ -1,0 +1,239 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TruthOrDare.ViewModels"
+        xmlns:models="using:TruthOrDare.Models"
+        x:Class="TruthOrDare.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Правда или Действие"
+        Width="1000" Height="700"
+        Background="#FFDEB887">
+
+    <Window.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#89b4fa"/>
+            <Setter Property="Foreground" Value="#FF000000"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFB0C4DE"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="#FFF5F5DC"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#FFDEB887"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+    </Window.Styles>
+
+    <TabControl Margin="12">
+        <TabItem Header="Игра">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="8">
+
+                <Border Grid.Row="0" Background="#FFF5F5DC" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Игроки" FontSize="16" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox Text="{Binding NewPlayerName}" Width="220"
+                                     Watermark="Имя игрока"/>
+                            <Button Content="Добавить" Command="{Binding AddPlayerCommand}"/>
+                            <Button Content="Начать игру" Command="{Binding StartGameCommand}"
+                                    Background="#FF00FF7F"/>
+                            <Button Content="Узнать победителя"
+                                    Command="{Binding FinishGameCommand}"
+                                    Background="Yellow"/>
+                            <Button Content="Стоп" Command="{Binding StopGameCommand}"
+                                    Background="#FFFA8072"/>
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding Players}" Margin="0,8,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:Player">
+                                    <Border Background="#FFF5F5DC" CornerRadius="20"
+                                            Padding="12,4" Margin="0,0,6,6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Score, StringFormat='({0} очк.)'}"
+                                                       Foreground="Green"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="SemiBold"/>
+                                            <Button Content="✕" Padding="4,0"
+                                                    FontSize="11"
+                                                    Background="Transparent"
+                                                    Foreground="Red"
+                                                    Command="{Binding $parent[Window].DataContext.RemovePlayerCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+
+                <Border Grid.Row="1" Background="#FFF5F5DC" CornerRadius="14" Padding="24">
+                    <Panel>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14"
+                                    IsVisible="{Binding !IsGameFinished}">
+                            <TextBlock Text="{Binding TaskType}" FontSize="20" FontWeight="Bold"
+                                       Foreground="#fab387" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Ход игрока:" FontSize="14" Opacity="0.7"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding CurrentPlayer}" FontSize="34" FontWeight="Bold"
+                                       Foreground="Blue" HorizontalAlignment="Center"/>
+                            <Border Background="#FFDEB887" CornerRadius="10" Padding="20" MinWidth="500">
+                                <TextBlock Text="{Binding CurrentTask}" FontSize="18"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14"
+                                    IsVisible="{Binding IsGameFinished}">
+                            <TextBlock Text="Игра завершена!" FontSize="26" FontWeight="Bold"
+                                       Foreground="#fab387" HorizontalAlignment="Center"/>
+                            <Border Background="#FFF5F5DC" CornerRadius="12" Padding="30" MinWidth="500">
+                                <TextBlock Text="{Binding WinnerText}" FontSize="18"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </Panel>
+                </Border>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12"
+                            HorizontalAlignment="Center" Margin="0,12,0,0">
+
+                    <Button Content="ПРАВДА"
+                            Command="{Binding TruthCommand}"
+                            IsVisible="{Binding IsChoosing}"
+                            Background="#FF00FF7F" Padding="30,12" FontSize="16"/>
+                    <Button Content="ДЕЙСТВИЕ"
+                            Command="{Binding DareCommand}"
+                            IsVisible="{Binding IsChoosing}"
+                            Background="#FFFA8072" Padding="30,12" FontSize="16"/>
+
+                    <Button Content="Выполнено +5"
+                            Command="{Binding CompleteTaskCommand}"
+                            IsVisible="{Binding IsTaskShown}"
+                            Background="#FF00FF7F" Padding="24,12" FontSize="16"/>
+                    <Button Content="Пропустить −5"
+                            Command="{Binding SkipTaskCommand}"
+                            IsVisible="{Binding IsTaskShown}"
+                            Background="#f38ba8" Padding="24,12" FontSize="16"/>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="Вопросы и действия">
+            <Grid RowDefinitions="Auto,*" Margin="8">
+                <Border Grid.Row="0" Background="#FFF5F5DC" CornerRadius="10"
+                        Padding="12" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Игрок:" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding Players}"
+                                  SelectedItem="{Binding SelectedPlayer}"
+                                  MinWidth="200">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:Player">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Content="Сбросить к базовым"
+                                Command="{Binding ResetSelectedPlayerListsCommand}"
+                                Background="#f9e2af"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*">
+                    <Border Grid.Column="0" Background="#FFF5F5DC" CornerRadius="10"
+                            Padding="12" Margin="0,0,6,0">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <TextBlock Grid.Row="0" Text="Вопросы (Правда)"
+                                       FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                                <TextBox Text="{Binding NewTruth}" Width="320"
+                                         Watermark="Новый вопрос"/>
+                                <Button Content="➕"
+                                        Command="{Binding AddTruthCommand}"
+                                        Background="#FF00FF7F"/>
+                            </StackPanel>
+                            <ListBox Grid.Row="2" ItemsSource="{Binding SelectedPlayer.Truths}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{Binding}"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="Black"/>
+                                            <Button Grid.Column="1" Content="🗑"
+                                                    Padding="6,2" FontSize="12"
+                                                    Background="Transparent"
+                                                    Foreground="#f38ba8"
+                                                    Command="{Binding $parent[Window].DataContext.RemoveTruthCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#FFF5F5DC" CornerRadius="10"
+                            Padding="12" Margin="6,0,0,0">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <TextBlock Grid.Row="0" Text="Задания (Действие)"
+                                       FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                                <TextBox Text="{Binding NewDare}" Width="320"
+                                         Watermark="Новое задание"/>
+                                <Button Content="➕"
+                                        Command="{Binding AddDareCommand}"
+                                        Background="#FF00FF7F"/>
+                            </StackPanel>
+                            <ListBox Grid.Row="2" ItemsSource="{Binding SelectedPlayer.Dares}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{Binding}"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="Black"/>
+                                            <Button Grid.Column="1" Content="🗑"
+                                                    Padding="6,2" FontSize="12"
+                                                    Background="Transparent"
+                                                    Foreground="#f38ba8"
+                                                    Command="{Binding $parent[Window].DataContext.RemoveDareCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>
