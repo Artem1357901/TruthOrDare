@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прыжок над пропастью</title>
+<style>
+body { margin: 0; overflow: hidden; font-family: Arial; }
+canvas { width: 100vw; height: 100vh; display: block; }
+#panel { position: fixed; top: 16px; left: 16px;
+background: white; padding: 14px; border-radius: 12px; }
+#message { font-size: 24px; font-weight: bold; color: #3f36a5; }
+#restart { padding: 8px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="score">Жизни: 3</div>
+<p id="hint">WASD + пробел. Доберись до синей платформы.</p>
+<p id="message"></p>
+<button id="restart">Заново</button>
+</div>
+<canvas id="screen"></canvas>
+<script src="./babylon.js"></script>
+<script src="./game.js"></script>
+</body>
+</html>
