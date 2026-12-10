@@ -18,22 +18,43 @@ cube.material = orange;
 cube.position.set(-6, 0.5, 0);
 
 const platforms = [];
+const enemies = [];
 const green = new BABYLON.StandardMaterial("green", scene);
 green.diffuseColor = new BABYLON.Color3(0.22, 0.72, 0.43);
 const blue = new BABYLON.StandardMaterial("blue", scene);
 blue.diffuseColor = new BABYLON.Color3(0.12, 0.55, 0.95);
+const red = new BABYLON.StandardMaterial("red", scene);
+red.diffuseColor = new BABYLON.Color3(0.95, 0.18, 0.25);
+const ENEMY_SPEED = 1.6;
 function addPlatform(x, z, width, depth, top, material) {
 const mesh = BABYLON.MeshBuilder.CreateBox(
 "platform", { width, height: 0.6, depth }, scene);
 
 mesh.position.set(x, top - 0.3, z);
 mesh.material = material;
-platforms.push({ x, z, width, depth, top });}
+platforms.push({mesh, x, z, width, depth, top });}
 
-addPlatform(-6, 0, 3, 4, 0, green);
-addPlatform(-1.7, 0, 3, 4, 0.4, green);
-addPlatform(2.7, 0, 3, 4, 0.9, green);
-addPlatform(6.8, 0, 3, 4, 1.4, blue);
+const levels = 
+[
+    [
+        [-6, 0, 3, 4, 0],
+        [-1.7, 0, 3, 4, 0.4],
+        [2.7, 0, 3, 4, 0.9],
+        [6.8, 0, 3, 4, 1.4]
+    ],
+    [
+        [-6, -1, 3, 4, 0],
+        [-1.7, 1, 3, 4, 0.4],
+        [2.7, -1, 3, 4, 0.8],
+        [6.8, 1, 3, 4, 1.2]
+    ],
+    [
+        [-7, 0, 3.2, 4, 0],
+        [-2.6, 1.2, 3.2, 4, 0.5],
+        [1.8, -0.4, 3.2, 4, 1],
+        [6.2, 0.8, 3.2, 4, 1.5]
+    ]
+];
 
 let keys = {};
 let jumpRequested = false;
@@ -61,29 +82,114 @@ let vy = 0;
 let grounded = true;
 let lives = 3;
 let state = "playing";
+let level = 0;
 
-function updateHUD() {
-scoreBox.textContent = "Жизни: " + lives;}
+function loadLevel(index)
+{
+    for (const e of enemies)
+    {
+        e.mesh.dispose();
+    }
+    enemies.length = 0;
+    for (const p of platforms)
+    {
+        p.mesh.dispose();
+    }
+    platforms.length = 0;
+    level = index;
+    const map = levels[level];
+    for (let i = 0; i < map.length; i++)
+    {
+        const [x, z, width, depth, top] = map[i];
+        const material = i === map.length - 1 ? blue : green;
+        addPlatform(x, z, width, depth, top, material);
+    }
+    addEnemy(platforms[1]);
+    addEnemy(platforms[2]);
+    hint.textContent = "Избегай красных шаров!";
+    respawn();
+    updateHUD();
+}
 
-function respawn() {
-cube.position.set(-6, 0.5, 0);
-vy = 0;
-grounded = true;
-keys = {};
-jumpRequested = false;}
+function addEnemy(p)
+{
+    const mesh = BABYLON.MeshBuilder.CreateSphere("enemy", { diameter: 0.9}, scene);
+    mesh.material = red;
+    mesh.position.set(p.x, p.top + 0.45, p.z - 1.2);
+    enemies.push({ mesh, minZ: p.z - 1.2, maxZ: p.z + 1.2, direction: 1 });
+}
+
+function moveEnemies(dt)
+{
+    for (const e of enemies)
+    {
+        const pos = e.mesh.position;
+        pos.z += e.direction * ENEMY_SPEED * dt;
+        if (pos.z >= e.maxZ)
+        {
+            pos.z = e.maxZ;
+            e.direction = -1;
+        }
+        else if (pos.z <= e.minZ)
+        {
+            pos.z = e.minZ;
+            e.direction = 1;
+        }
+    }
+}
+
+function touchEnemy()
+{
+    for (const e of enemies)
+    {
+        const distance = BABYLON.Vector3.Distance(cube.position, e.mesh.position);
+        if (distance < 0.95) return true;
+    }
+    return false;
+}
+
+function loseLife(text)
+{
+    lives -= 1;
+    respawn();
+    updateHUD();
+    hint.textContent = text;
+    if (lives === 0)
+        {
+            finish("Проигрыш! Попробуй ещё раз.")
+        }
+    
+}
+
+function updateHUD() 
+{
+    scoreBox.textContent = "Уровень: " + (level + 1) +
+    "/" + levels.length + " Жизни: "  + lives;
+}
+
+function respawn() 
+{
+    const start = platforms[0];
+    cube.position.set(start.x, start.top + 0.5, start.z);
+    vy = 0;
+    grounded = true;
+    keys = {};
+    jumpRequested = false;
+}
 
 function finish(text) {
 state = "finished";
 message.textContent = text;}
 
-function resetGame() {
-lives = 3;
-state = "playing";
-message.textContent = "";
-hint.textContent = "WASD + пробел. Доберись до синей платформы.";
-respawn();
-updateHUD();
-restart.blur();}
+function resetGame() 
+{
+    lives = 3;
+    state = "playing";
+    message.textContent = "";
+    hint.textContent = "WASD + пробел. Дойди до финиша.";
+    loadLevel(0);
+    restart.blur();
+}
 
 restart.addEventListener("click", resetGame);
 resetGame();
@@ -120,15 +226,29 @@ if (keys["KeyD"]) cube.position.x += step;
 if (keys["KeyW"]) cube.position.z += step;
 if (keys["KeyS"]) cube.position.z -= step;
 moveVertical(dt);
-if (cube.position.y < -4) {
-lives -= 1;
-respawn();
-updateHUD();
-if (lives === 0) finish("Проигрыш! Попробуй ещё раз.");}
+moveEnemies(dt);
+if (touchEnemy())
+{
+    loseLife("Попался! Вернись к старту.");
+}
+else if (cube.position.y < -4)
+{
+    loseLife("ТЫ упал! Попробуй снова.");
+}
 
 const last = platforms[platforms.length - 1];
-if (state === "playing" && grounded && overPlatform(last)) {
-finish("Победа! Ты добрался до финиша!");}}
+if (state === "playing" && grounded && overPlatform(last))
+{
+    if (level + 1 < levels.length)
+    {
+        loadLevel(level + 1);
+    }
+    else
+    {
+        finish("Победа! Все уровни пройдены!")
+    }
+
+}}
 
 scene.render();});
 window.addEventListener("resize", () => engine.resize());
